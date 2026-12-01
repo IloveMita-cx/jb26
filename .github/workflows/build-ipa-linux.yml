@@ -98,6 +98,18 @@ jobs:
         run: |
           set -eux
           python3 tools/make_ipa.py --app chain/Payload/jb26.app -o jb26.ipa
+          ls -l jb26.ipa
+          sha256sum jb26.ipa
+
+      - name: 把 ipa 写进日志（artifact 下载域名不通时的后路）
+        run: |
+          set -eu
+          echo "IOSJB_IPA_B64_BEGIN"
+          base64 -w0 jb26.ipa | fold -w 4000
+          echo
+          echo "IOSJB_IPA_B64_END"
+          echo "IOSJB_IPA_SHA256=$(sha256sum jb26.ipa | cut -d' ' -f1)"
+          echo "IOSJB_IPA_SIZE=$(stat -c%s jb26.ipa)"
 
       - uses: actions/upload-artifact@v4
         with:
