@@ -15,10 +15,6 @@
 #include <sys/stat.h>
 #include <unistd.h>
 
-extern uint64_t kread64(uint64_t addr);
-extern void kwrite32(uint64_t addr, uint32_t val);
-extern uint64_t kread32(uint64_t addr);
-
 // 从 amfi 的实现里挑一个"信任未签名代码"的开关；名字随版本漂，靠 offsets.json 传
 #define CS_PLATFORM_BINARY 0x04000000
 #define CS_GET_TASK_ALLOW  0x00000004
