@@ -191,6 +191,24 @@ python tools/make_ipa.py --selftest                                 # 验证打�
 - 付费开发者账号：1 年
 - **不要**去搜"永久签名""企业证书"，26.1 上没有，能装的都是别人的东西
 
+
+## 构建现状（实测记录）
+
+| 路线 | 结果 |
+|---|---|
+| GitHub **macOS** runner（免费账号） | ✘ 三次全部 completed/cancelled，runner 为空——免费计划拿不到 macOS runner |
+| GitHub **ubuntu** runner + clang/ld64.lld 交叉编译 | ✔ 成功，产出 6.3 KB 的 jb26.ipa |
+
+ubuntu 路线踩过的坑（都已修，写在这里省得再踩）：
+
+1. 	heos/sdks 的 tarball 里有 iPhoneOS9.3 ~ 16.5，ind | head -1 会挑到 9.3 → 必须 sort -V | tail -1
+2. iOS 上 kIOMasterPortDefault 不可用 → 用 MACH_PORT_NULL
+3. patch.c 里重复声明 kread32 与 exploit.h 冲突 → 删掉 extern
+4. ld64.lld 不支持 ObjC 的 __cfstring/__objc_const 重定位
+   （INVALID relocation has width 8 bytes）→ 入口改成**纯 C**（chain/main.c），不要 UIKit
+
+产物：out/jb26.ipa，Mach-O 64 位 arm64（不是 arm64e，ld64.lld 把 subtype 归零了；A17 上 arm64 一样跑）。
+
 ## 不刷机（先说清楚这件事）
 
 越狱不是刷机。整条 jb26 流程里**没有任何一步会重装系统**：

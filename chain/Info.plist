@@ -6,6 +6,8 @@
     <string>com.jb26.chain</string>
     <key>CFBundleName</key>
     <string>jb26</string>
+    <key>CFBundleDisplayName</key>
+    <string>jb26</string>
     <key>CFBundleExecutable</key>
     <string>jb26</string>
     <key>CFBundlePackageType</key>
@@ -14,15 +16,44 @@
     <string>0.1</string>
     <key>CFBundleVersion</key>
     <string>1</string>
+    <key>CFBundleInfoDictionaryVersion</key>
+    <string>6.0</string>
+    <key>CFBundleDevelopmentRegion</key>
+    <string>en</string>
     <key>MinimumOSVersion</key>
     <string>17.0</string>
     <key>LSRequiresIPhoneOS</key>
     <true/>
+    <key>UIRequiredDeviceCapabilities</key>
+    <array>
+        <string>arm64</string>
+    </array>
+    <key>UISupportedInterfaceOrientations</key>
+    <array>
+        <string>UIInterfaceOrientationPortrait</string>
+    </array>
     <key>UILaunchScreen</key>
     <dict/>
     <key>UIDeviceFamily</key>
     <array>
         <integer>1</integer>
     </array>
+
+    <!-- 这两个键是"能不能被装/被验"的关键：很多侧载工具会自动补，
+         但自己补上更稳（缺了容易被报"完整性无法验证"） -->
+    <key>CFBundleSupportedPlatforms</key>
+    <array>
+        <string>iPhoneOS</string>
+    </array>
+    <key>DTPlatformName</key>
+    <string>iphoneos</string>
+    <key>DTSDKName</key>
+    <string>iphoneos16.5</string>
+    <key>DTXcode</key>
+    <string>0000</string>
+    <key>DTXcodeBuild</key>
+    <string>0000</string>
+    <key>DTSDKBuild</key>
+    <string>00A000</string>
 </dict>
 </plist>
