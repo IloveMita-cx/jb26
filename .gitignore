@@ -1,0 +1,27 @@
+# 构建产物
+out/
+Payload/
+*.ipa
+*.app/
+*.o
+chain/jb26
+chain/jb26probe
+
+# 内核与固件（体积大、且不该进仓库）
+cache/
+*.ipsw
+kernelcache*
+out/kernelcache.bin
+
+# Python
+__pycache__/
+*.pyc
+
+# 本地凭据：任何情况下都不要提交
+.env
+*.pem
+*.p12
+*.mobileprovision
+*_key
+*_key.pub
+ghp_*

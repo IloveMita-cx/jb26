@@ -1,0 +1,53 @@
+name: build-ipa
+
+# 没有 Mac 也能出 ipa：GitHub 的 macOS runner 上编 + 打包，产物在 Actions artifacts 里。
+# 注意：产物是**未签名** ipa，要用 Sideloadly / AltStore 用自己的 Apple ID 签。
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "chain/**"
+      - "tools/**"
+      - ".github/workflows/build-ipa.yml"
+
+jobs:
+  build:
+    runs-on: macos-14
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 环境自检
+        run: |
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-version
+          xcrun --sdk iphoneos --show-sdk-path
+
+      - name: 编译链本体
+        working-directory: chain
+        run: |
+          set -euo pipefail
+          make check
+          make all
+
+      - name: 组装 bundle
+        working-directory: chain
+        run: |
+          set -euo pipefail
+          rm -rf Payload && mkdir -p Payload/jb26.app
+          cp jb26 Payload/jb26.app/
+          cp Info.plist offsets.json Payload/jb26.app/ 2>/dev/null || true
+          # 未签名：交给 Sideloadly 用个人证书签
+          plutil -lint Payload/jb26.app/Info.plist
+          ls -l Payload/jb26.app
+
+      - name: 打包 ipa（带 Mach-O 校验）
+        run: |
+          set -euo pipefail
+          python3 tools/make_ipa.py --app chain/Payload/jb26.app -o jb26.ipa
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: jb26-ipa
+          path: jb26.ipa
+          retention-days: 7

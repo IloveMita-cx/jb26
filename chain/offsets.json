@@ -1,0 +1,15 @@
+{
+  "_note": "26.1 / iPhone16,1 (t8130) 的占位表。全部为 0 表示尚未从 kernelcache 取到值。用 tools/fetch_kernelcache.py + tools/kernel.py 填。",
+  "_filled_from": "",
+  "kernel_base": 0,
+  "kernel_slide": 0,
+  "kernproc": 0,
+  "allproc": 0,
+  "amfi_ops": 0,
+  "trustcache_ops": 0,
+  "pmap_ops": 0,
+  "off_task_bsd_info": 0,
+  "off_proc_p_uid": 0,
+  "off_proc_p_csflags": 0,
+  "off_ucred_cr_uid": 0
+}
