@@ -12,8 +12,8 @@ TARGET     ?= arm64e-apple-ios17.0
 CLANG      ?= xcrun -sdk iphoneos clang
 CFLAGS     := -target $(TARGET) -isysroot $(SDK) -O2 -fobjc-arc -Wall \
               -Wno-unused-parameter -I.
-LDFLAGS    := -framework Foundation -framework UIKit -framework IOKit
-SRC        := main.m aks.c kread.c patch.c
+LDFLAGS    := -framework IOKit
+SRC        := main.c aks.c kread.c patch.c
 BIN        := jb26
 PROBE      := jb26probe
 

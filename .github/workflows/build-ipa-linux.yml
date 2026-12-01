@@ -77,8 +77,8 @@ jobs:
             -F"$FW" -I"$SDK/usr/include" \
             -O2 -fobjc-arc -Wall -Wno-unused-parameter -Wno-deprecated-declarations \
             -fuse-ld=lld \
-            -framework Foundation -framework UIKit -framework IOKit \
-            main.m aks.c kread.c patch.c \
+            -framework IOKit \
+            main.c aks.c kread.c patch.c \
             -o jb26 || { echo "::error::编译失败"; ls "$FW" | head -20; exit 1; }
           file jb26
           ldid -S jb26
