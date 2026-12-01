@@ -37,33 +37,33 @@ jobs:
         run: |
           set -u
           mkdir -p "$RUNNER_TEMP/sdk"
+          cd "$RUNNER_TEMP/sdk"
           try() {
             echo "--- probe $1"
-            code=$(curl -sS -L -o "$2" -w '%{http_code}' --max-time 240 "$1" || echo 000)
+            code=$(curl -sS -L -o "$2" -w '%{http_code}' --max-time 300 "$1" || echo 000)
             echo "    http=$code size=$(stat -c%s "$2" 2>/dev/null || echo 0)"
             [ "$code" = "200" ] && [ "$(stat -c%s "$2" 2>/dev/null || echo 0)" -gt 1000000 ]
           }
           FOUND=""
           for url in \
+            "https://github.com/theos/sdks/archive/refs/heads/master.tar.gz" \
             "https://cdn.jsdelivr.net/gh/xybp888/iOS-SDKs@master/iPhoneOS18.5.sdk.zip" \
-            "https://github.com/xybp888/iOS-SDKs/releases/latest/download/iPhoneOS18.5.sdk.zip" \
-            "https://github.com/theos/sdks/archive/refs/heads/master.tar.gz" ; do
-            f="$RUNNER_TEMP/sdk/candidate"
-            if try "$url" "$f"; then FOUND="$url"; cp "$f" "$RUNNER_TEMP/sdk/archive"; break; fi
+            "https://github.com/xybp888/iOS-SDKs/releases/latest/download/iPhoneOS18.5.sdk.zip" ; do
+            if try "$url" archive; then FOUND="$url"; break; fi
           done
           if [ -z "$FOUND" ]; then
-            echo "::error::所有 SDK 源都不可用，见上面的 http 码"
+            echo "::error::所有 SDK 源都不可用"
             exit 1
           fi
-          echo "sdk_url=$FOUND" >> "$GITHUB_OUTPUT"
-          cd "$RUNNER_TEMP/sdk"
           case "$FOUND" in
             *.zip) unzip -q archive -d . ;;
             *)     tar xzf archive ;;
           esac
-          SDK=$(find . -maxdepth 3 -name '*.sdk' -type d | head -n1)
-          echo "SDK=$SDK"
-          ls "$SDK" | head -20
+          # 关键：按版本排序取最高，别拿 iPhoneOS9.3 这种老古董去编 17.0 target
+          SDK=$(find . -maxdepth 3 -name 'iPhoneOS*.sdk' -type d | sort -V | tail -n1)
+          echo "picked: $SDK"
+          ls "$SDK/System/Library/Frameworks" | head -10
+          test -d "$SDK/System/Library/Frameworks/UIKit.framework" || { echo "::error::SDK 里没有 UIKit"; exit 1; }
           echo "sdk_path=$(realpath "$SDK")" >> "$GITHUB_OUTPUT"
 
       - name: 编译
@@ -71,12 +71,15 @@ jobs:
         run: |
           set -eux
           SDK="${{ steps.sdk.outputs.sdk_path }}"
+          FW="$SDK/System/Library/Frameworks"
+          ls "$FW/IOKit.framework/Headers" | head -5
           clang -target ${TARGET_TRIPLE} -isysroot "$SDK" \
-            -O2 -fobjc-arc -Wall -Wno-unused-parameter \
+            -F"$FW" -I"$SDK/usr/include" \
+            -O2 -fobjc-arc -Wall -Wno-unused-parameter -Wno-deprecated-declarations \
             -fuse-ld=lld \
             -framework Foundation -framework UIKit -framework IOKit \
             main.m aks.c kread.c patch.c \
-            -o jb26 || { echo "--- 编译失败，打印诊断 ---"; ls "$SDK/System/Library/Frameworks" | head; file jb26 2>/dev/null; exit 1; }
+            -o jb26 || { echo "::error::编译失败"; ls "$FW" | head -20; exit 1; }
           file jb26
           ldid -S jb26
           file jb26
